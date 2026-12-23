@@ -5,7 +5,9 @@ plugins {
 }
 
 String platform = String.valueOf(loader_platform).toLowerCase()
-version = minecraft_version + "-" + mod_version + "-" + platform
+// Release builds pass the commit with -Pbuild_commit=<hash>, so that every release has its own version
+ext.full_mod_version = findProperty("build_commit") ? "${mod_version}+${build_commit}" : mod_version
+version = minecraft_version + "-" + full_mod_version + "-" + platform
 
 architectury {
 	minecraft = rootProject.minecraft_version
