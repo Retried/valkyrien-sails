@@ -26,7 +26,7 @@ public class SailsCommands {
                         .executes(context -> {
                             debug = true;
                             debugType = "wind_stats";
-                            context.getSource().sendSuccess(() -> Component.literal("Valkyrien Sails debug set to: wind_stats"), false);
+                            context.getSource().sendSuccess(Component.literal("Valkyrien Sails debug set to: wind_stats"), false);
                             return 1;
                         })
                     )
@@ -34,7 +34,7 @@ public class SailsCommands {
                         .executes(context -> {
                             debug = true;
                             debugType = "ship_angles";
-                            context.getSource().sendSuccess(() -> Component.literal("Valkyrien Sails debug set to: ship_angles"), false);
+                            context.getSource().sendSuccess(Component.literal("Valkyrien Sails debug set to: ship_angles"), false);
                             return 1;
                         })
                     )
@@ -42,7 +42,7 @@ public class SailsCommands {
                             .executes(context -> {
                                 debug = true;
                                 debugType = "fluid_stats";
-                                context.getSource().sendSuccess(() -> Component.literal("Valkyrien Sails debug set to: fluid_stats"), false);
+                                context.getSource().sendSuccess(Component.literal("Valkyrien Sails debug set to: fluid_stats"), false);
                                 return 1;
                             })
                     )
@@ -50,7 +50,7 @@ public class SailsCommands {
                         .executes(context -> {
                             debug = false;
                             debugType = "none";
-                            context.getSource().sendSuccess(() -> Component.literal("Valkyrien Sails debug set to: none"), false);
+                            context.getSource().sendSuccess(Component.literal("Valkyrien Sails debug set to: none"), false);
                             return 1;
                         })
                     )

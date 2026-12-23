@@ -2,8 +2,8 @@ package com.quintonc.vs_sails.client.particles;
 
 import com.quintonc.vs_sails.client.ClientWindManager;
 import com.quintonc.vs_sails.wind.ServerWindManager;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.particle.*;
@@ -89,7 +89,7 @@ public class WindParticle extends TextureSheetParticle {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
         public Factory(SpriteSet spriteSet) {

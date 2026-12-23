@@ -3,7 +3,7 @@ package com.quintonc.vs_sails.blocks;
 import com.quintonc.vs_sails.registration.SailsBlocks;
 import com.quintonc.vs_sails.ship.SailsShipControl;
 import kotlin.Pair;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +36,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3d;
+import org.joml.Vector3dc;
+import org.joml.primitives.AABBic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.valkyrienskies.core.api.ships.LoadedServerShip;
@@ -47,6 +48,8 @@ import org.valkyrienskies.mod.common.assembly.ICopyableBlock;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SailBlock extends Block implements ICopyableBlock {
 
@@ -55,6 +58,9 @@ public class SailBlock extends Block implements ICopyableBlock {
 
     public static final Logger LOGGER = LoggerFactory.getLogger("sail_block");
     public static final VoxelShape SET_SHAPE = Block.box(0,0,0,16,16,16);
+
+    /** Ids of freshly pasted ships whose sails still have to be counted. */
+    private static final Set<Long> PENDING_RECOUNTS = ConcurrentHashMap.newKeySet();
 
     public SailBlock(Properties settings) {
         super(settings);
@@ -133,7 +139,7 @@ public class SailBlock extends Block implements ICopyableBlock {
             }
         }
 
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, new ResourceLocation("sail_togglers"));
+        TagKey<Item> tag = TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("sail_togglers"));
         if (!heldItem.is(tag)) {
             if (!world.isClientSide) {
                 toggleFirstSail(state, world, pos);
@@ -489,24 +495,50 @@ public class SailBlock extends Block implements ICopyableBlock {
     }
 
     @Override
-    public @Nullable CompoundTag onCopy(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @Nullable BlockEntity blockEntity, @NotNull List<? extends ServerShip> list, @NotNull Map<Long, ? extends Vector3d> map) {
+    public @Nullable CompoundTag onCopy(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @Nullable BlockEntity blockEntity, @NotNull List<? extends ServerShip> list, @NotNull Map<Long, ? extends Vector3dc> map) {
         return null;
     }
 
     @Override
-    public @Nullable CompoundTag onPaste(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @NotNull Map<Long, Long> map, @NotNull Map<Long, ? extends Pair<? extends Vector3d, ? extends Vector3d>> map1, @Nullable CompoundTag compoundTag) {
+    public @Nullable CompoundTag onPaste(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @NotNull Map<Long, Long> map, @NotNull Map<Long, ? extends Pair<? extends Vector3dc, ? extends Vector3dc>> map1, @Nullable CompoundTag compoundTag) {
         ServerShip serverShip = VSGameUtilsKt.getShipManagingPos(serverLevel, blockPos);
         if (serverShip == null) {
             return null;
         }
 
-        ValkyrienSkiesMod.getApi().getShipLoadEvent().on((shipLoadEvent, handler) -> {
-            LoadedServerShip ship = shipLoadEvent.getShip();
-            SailsShipControl controller = SailsShipControl.getOrCreate(ship, serverLevel);
-            addSailToShip(serverLevel, blockPos, controller);
-            handler.unregister();
-        });
+        // VS2 passes the corner of the pasted structure here instead of this block's own position, so the sail type
+        // can't be worked out per block. Count all sails of the ship once, when it loads with its blocks in place.
+        long shipId = serverShip.getId();
+        if (PENDING_RECOUNTS.add(shipId)) {
+            ValkyrienSkiesMod.getApi().getShipLoadEvent().on((shipLoadEvent, handler) -> {
+                LoadedServerShip ship = shipLoadEvent.getShip();
+                if (ship.getId() != shipId) {
+                    return;
+                }
+                PENDING_RECOUNTS.remove(shipId);
+                handler.unregister();
+                recountSails(serverLevel, ship);
+            });
+        }
         return null;
+    }
+
+    private void recountSails(ServerLevel world, LoadedServerShip ship) {
+        SailsShipControl controller = SailsShipControl.getOrCreate(ship, world);
+        AABBic bounds = ship.getShipAABB();
+        if (bounds == null) {
+            return;
+        }
+
+        controller.numSails = 0;
+        controller.numSquareSails = 0;
+        controller.numFnASails = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
+            BlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof SailBlock && state.getValue(SET)) {
+                addSailToShip(world, pos, controller);
+            }
+        }
     }
 
 }

@@ -1,7 +1,8 @@
 package com.quintonc.vs_sails.blocks.entity.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
+import com.quintonc.vs_sails.client.PoseStackUtil;
 import com.quintonc.vs_sails.blocks.WindFlagBlock;
 import com.quintonc.vs_sails.blocks.entity.WindFlagBlockEntity;
 import com.quintonc.vs_sails.wind.WindManager;
@@ -84,7 +85,7 @@ public class WindFlagBlockEntityRenderer implements BlockEntityRenderer<WindFlag
         float yawDegrees = entity.updateYawSpring(targetYawDegrees, renderTimeSeconds);
 
         poseStack.pushPose();
-        poseStack.rotateAround(Axis.YP.rotationDegrees(-yawDegrees), FLAG_PIVOT_X, FLAG_PIVOT_Y, FLAG_PIVOT_Z);
+        PoseStackUtil.rotateAround(poseStack, Vector3f.YP.rotationDegrees(-yawDegrees), FLAG_PIVOT_X, FLAG_PIVOT_Y, FLAG_PIVOT_Z);
         blockRenderDispatcher.renderSingleBlock(baseState, poseStack, bufferSource, packedLight, packedOverlay);
         if (hasOverlay) {
             BlockState overlayState = sourceState

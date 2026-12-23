@@ -7,7 +7,6 @@ import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.Unpooled;
 import kotlin.Pair;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -38,7 +37,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3d;
+import org.joml.Vector3dc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.valkyrienskies.core.api.ships.LoadedServerShip;
@@ -177,7 +176,9 @@ public abstract class BaseHelmBlock extends BaseEntityBlock implements ICopyable
                         player.displayClientMessage(Component.literal("Angle: "+ blockEntity.wheelAngle), true);
                     }
                 } else if (blockEntity.canPlaceItem(0, heldItem)) {
-                    blockEntity.setItem(0, heldItem.copyWithCount(1));
+                    ItemStack wheel = heldItem.copy();
+                    wheel.setCount(1);
+                    blockEntity.setItem(0, wheel);
                     world.playSound(null, pos.below(), SoundEvents.WOOD_PLACE,
                             SoundSource.BLOCKS, 1.5f, world.getRandom().nextFloat() * 0.1F + 0.9F);
                     heldItem.shrink(1);
@@ -215,12 +216,12 @@ public abstract class BaseHelmBlock extends BaseEntityBlock implements ICopyable
     }
 
     @Override
-    public @Nullable CompoundTag onCopy(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @Nullable BlockEntity blockEntity, @NotNull List<? extends ServerShip> list, @NotNull Map<Long, ? extends Vector3d> map) {
+    public @Nullable CompoundTag onCopy(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @Nullable BlockEntity blockEntity, @NotNull List<? extends ServerShip> list, @NotNull Map<Long, ? extends Vector3dc> map) {
         return null;
     }
 
     @Override
-    public @Nullable CompoundTag onPaste(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @NotNull Map<Long, Long> map, @NotNull Map<Long, ? extends Pair<? extends Vector3d, ? extends Vector3d>> map1, @Nullable CompoundTag compoundTag) {
+    public @Nullable CompoundTag onPaste(@NotNull ServerLevel serverLevel, @NotNull BlockPos blockPos, @NotNull BlockState blockState, @NotNull Map<Long, Long> map, @NotNull Map<Long, ? extends Pair<? extends Vector3dc, ? extends Vector3dc>> map1, @Nullable CompoundTag compoundTag) {
         ServerShip serverShip = VSGameUtilsKt.getShipManagingPos(serverLevel, blockPos);
         if (serverShip == null) {
             return null;

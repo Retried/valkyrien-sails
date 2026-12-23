@@ -28,12 +28,12 @@ public abstract class ThrownPotionMixin {
     @Inject(method = "applyWater", at = @At("TAIL"))
     private void vs_sails$cleanseMagmaCoatedBlocks(CallbackInfo ci) {
         ThrownPotion potion = (ThrownPotion) (Object) this;
-        if (potion.level().isClientSide) {
+        if (potion.level.isClientSide) {
             return;
         }
 
         applyConversionInRadius(
-                potion.level(),
+                potion.level,
                 potion.getBoundingBox().inflate(BLOCK_SPLASH_RADIUS, BLOCK_SPLASH_RADIUS, BLOCK_SPLASH_RADIUS),
                 potion.getX(),
                 potion.getZ(),
@@ -44,7 +44,7 @@ public abstract class ThrownPotionMixin {
     @Inject(method = "onHit", at = @At("TAIL"))
     private void vs_sails$magmaCoatFromFireResistance(HitResult result, CallbackInfo ci) {
         ThrownPotion potion = (ThrownPotion) (Object) this;
-        Level level = potion.level();
+        Level level = potion.level;
         if (level.isClientSide) {
             return;
         }
@@ -75,8 +75,8 @@ public abstract class ThrownPotionMixin {
 
     private static void applyConversionInAabb(Level level, AABB splashBounds, double centerX, double centerZ,
                                               boolean magmaCoat) {
-        BlockPos minPos = BlockPos.containing(splashBounds.minX, splashBounds.minY, splashBounds.minZ);
-        BlockPos maxPos = BlockPos.containing(splashBounds.maxX, splashBounds.maxY, splashBounds.maxZ);
+        BlockPos minPos = new BlockPos(splashBounds.minX, splashBounds.minY, splashBounds.minZ);
+        BlockPos maxPos = new BlockPos(splashBounds.maxX, splashBounds.maxY, splashBounds.maxZ);
 
         for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
             Vec3 worldPos = VSGameUtilsKt.toWorldCoordinates(level, pos);

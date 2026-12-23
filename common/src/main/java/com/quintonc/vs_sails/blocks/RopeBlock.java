@@ -3,7 +3,7 @@ package com.quintonc.vs_sails.blocks;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -115,7 +115,7 @@ public class RopeBlock extends SailToggleBlock {
     }
 
     private boolean canConnectToRope(BlockState state) {
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, new ResourceLocation("sail_togglers"));
+        TagKey<Item> tag = TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("sail_togglers"));
         return state.getBlock().asItem().getDefaultInstance().is(tag) == this.asItem().getDefaultInstance().is(tag);
     }
 

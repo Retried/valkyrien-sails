@@ -1,9 +1,10 @@
 package com.quintonc.vs_sails.blocks;
 
+import com.quintonc.vs_sails.ModSounds;
 import com.quintonc.vs_sails.blocks.entity.WindFlagBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +37,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -105,7 +107,7 @@ public class WindFlagBlock extends BaseEntityBlock {
     @Override
     public @NotNull SoundType getSoundType(BlockState state) {
         if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            return SoundType.EMPTY;
+            return ModSounds.EMPTY_SOUND_TYPE;
         }
         return super.getSoundType(state);
     }
@@ -440,7 +442,12 @@ public class WindFlagBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+    public @NotNull PushReaction getPistonPushReaction(BlockState state) {
+        return PushReaction.DESTROY;
+    }
+
+    @Override
+    public @NotNull List<ItemStack> getDrops(BlockState state, LootContext.Builder params) {
         if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             return List.of();
         }
@@ -461,7 +468,7 @@ public class WindFlagBlock extends BaseEntityBlock {
     }
 
     private static int getPatternFromItem(ItemStack itemStack) {
-        String itemPath = BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath();
+        String itemPath = Registry.ITEM.getKey(itemStack.getItem()).getPath();
         return switch (itemPath) {
             case "skull_banner_pattern" -> PATTERN_SKULL;
             case "creeper_banner_pattern" -> PATTERN_CREEPER;

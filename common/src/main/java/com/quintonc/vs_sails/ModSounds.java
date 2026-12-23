@@ -4,28 +4,32 @@ import com.quintonc.vs_sails.client.ClientWindManager;
 import com.quintonc.vs_sails.wind.WindManager;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.common.util.ForgeSoundType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.SoundType;
 
 public class ModSounds {
     private static int windSoundTick = 0;
 
-    public static DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ValkyrienSails.MOD_ID, Registries.SOUND_EVENT);
+    public static DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ValkyrienSails.MOD_ID, Registry.SOUND_EVENT_REGISTRY);
     public static RegistrySupplier<SoundEvent> WIND_AMBIENCE = registerSoundEvent("wind_ambience");
+
+    // Minecraft only has SoundEvents.EMPTY and SoundType.EMPTY from 1.19.4 on
+    public static RegistrySupplier<SoundEvent> EMPTY = registerSoundEvent("empty");
+    public static final SoundType EMPTY_SOUND_TYPE = new ForgeSoundType(1.0F, 1.0F, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY);
 
     private static RegistrySupplier<SoundEvent> registerSoundEvent(String name) {
         ResourceLocation id = new ResourceLocation(ValkyrienSails.MOD_ID, name);
-        return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(id));
+        return SOUNDS.register(id, () -> new SoundEvent(id));
     }
 
     public static void registerSounds() {
@@ -33,7 +37,7 @@ public class ModSounds {
         SOUNDS.register();
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static void windSoundHandler (Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null) return;

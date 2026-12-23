@@ -1,14 +1,11 @@
 package com.quintonc.vs_sails.wind;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.dimension.LevelStem;
 
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,13 +27,18 @@ public final class WindRuleRegistry {
     private WindRuleRegistry() {
     }
 
-    public static void replaceAll(Map<ResourceLocation, WindManager.WindRuleData> parsedRules) {
+    /**
+     * @param dimensionTags the dimensions in each tag. Minecraft 1.19.2 does not load tags for dimensions itself.
+     */
+    public static void replaceAll(
+            Map<ResourceLocation, WindManager.WindRuleData> parsedRules,
+            Map<ResourceLocation, Collection<ResourceLocation>> dimensionTags
+    ) {
         List<ResolvedRule> resolvedRules = parsedRules.entrySet().stream()
                 .map(entry -> new ResolvedRule(
                         entry.getKey(),
                         entry.getValue(),
-                        parseTargets(entry.getValue().targets().dimensions()),
-                        parseTargets(entry.getValue().targets().dimensionTags())
+                        resolveTargets(entry.getValue().targets(), dimensionTags)
                 ))
                 .sorted(Comparator
                         .comparingInt((ResolvedRule rule) -> rule.data().priority()).reversed()
@@ -53,9 +55,6 @@ public final class WindRuleRegistry {
             if (rule.dimensions().contains(dimensionId)) {
                 return Optional.of(rule.data());
             }
-            if (matchesAnyTag(level, rule.dimensionTags())) {
-                return Optional.of(rule.data());
-            }
         }
 
         return Optional.empty();
@@ -67,6 +66,17 @@ public final class WindRuleRegistry {
                 .orElse(NO_WIND);
     }
 
+    private static Set<ResourceLocation> resolveTargets(
+            WindManager.WindRuleTargets targets,
+            Map<ResourceLocation, Collection<ResourceLocation>> dimensionTags
+    ) {
+        Set<ResourceLocation> dimensions = new HashSet<>(parseTargets(targets.dimensions()));
+        for (ResourceLocation tagId : parseTargets(targets.dimensionTags())) {
+            dimensions.addAll(dimensionTags.getOrDefault(tagId, List.of()));
+        }
+        return Set.copyOf(dimensions);
+    }
+
     private static Set<ResourceLocation> parseTargets(List<String> targets) {
         return targets.stream()
                 .map(ResourceLocation::tryParse)
@@ -74,36 +84,10 @@ public final class WindRuleRegistry {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    private static boolean matchesAnyTag(ServerLevel level, Set<ResourceLocation> tagIds) {
-        if (tagIds.isEmpty()) {
-            return false;
-        }
-
-        ResourceKey<LevelStem> stemKey = ResourceKey.create(Registries.LEVEL_STEM, level.dimension().location());
-        Optional<Holder.Reference<LevelStem>> stemHolder = level.getServer()
-                .registryAccess()
-                .registryOrThrow(Registries.LEVEL_STEM)
-                .getHolder(stemKey);
-
-        if (stemHolder.isEmpty()) {
-            return false;
-        }
-
-        Holder.Reference<LevelStem> holder = stemHolder.get();
-        for (ResourceLocation tagId : tagIds) {
-            if (holder.is(TagKey.create(Registries.LEVEL_STEM, tagId))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private record ResolvedRule(
             ResourceLocation id,
             WindManager.WindRuleData data,
-            Set<ResourceLocation> dimensions,
-            Set<ResourceLocation> dimensionTags
+            Set<ResourceLocation> dimensions
     ) {
     }
 }

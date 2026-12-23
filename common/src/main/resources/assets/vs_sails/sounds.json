@@ -4,5 +4,8 @@
     "sounds": [
       "vs_sails:wind_ambience"
     ]
+  },
+  "empty": {
+    "sounds": []
   }
 }

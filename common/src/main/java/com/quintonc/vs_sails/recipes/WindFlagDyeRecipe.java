@@ -1,22 +1,20 @@
 package com.quintonc.vs_sails.recipes;
 
 import com.quintonc.vs_sails.registration.SailsRecipes;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class WindFlagDyeRecipe extends CustomRecipe {
-    public WindFlagDyeRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public WindFlagDyeRecipe(ResourceLocation id) {
+        super(id);
     }
 
     //If a flag is crafted with a dye and has no pattern, dye the flag
@@ -67,7 +65,7 @@ public class WindFlagDyeRecipe extends CustomRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public @NotNull ItemStack assemble(CraftingContainer container) {
         ItemStack flagStack = ItemStack.EMPTY;
         DyeColor dyeColor = null;
 
