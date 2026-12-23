@@ -6,8 +6,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.quintonc.vs_sails.ValkyrienSails;
-import com.quintonc.vs_sails.compat.ProjectAtmosphereCompat;
-import com.quintonc.vs_sails.compat.Weather2Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -43,8 +41,7 @@ public class WindManager {
             try {
                 return DataResult.success(WindType.valueOf(value.toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException ex) {
-                return DataResult.error(() ->
-                        "Invalid wind type '" + value + "'. Expected DEFAULT, RADIAL, FIXED, or NO_WIND");
+                return DataResult.error("Invalid wind type '" + value + "'. Expected DEFAULT, RADIAL, FIXED, or NO_WIND");
             }
         }
     }
@@ -169,10 +166,10 @@ public class WindManager {
 
     private static DataResult<WindRuleWind> validateWind(WindRuleWind wind) {
         if (!Double.isFinite(wind.dimensionMultiplier())) {
-            return DataResult.error(() -> "'dimension_multiplier' must be a finite number");
+            return DataResult.error("'dimension_multiplier' must be a finite number");
         }
         if (!Double.isFinite(wind.baseDirection())) {
-            return DataResult.error(() -> "'base_direction' must be a finite number");
+            return DataResult.error("'base_direction' must be a finite number");
         }
 
         double clampedMultiplier = Math.max(0.0d, wind.dimensionMultiplier());
@@ -193,10 +190,10 @@ public class WindManager {
         Set<String> seen = new HashSet<>();
         for (String id : ids) {
             if (ResourceLocation.tryParse(id) == null) {
-                return DataResult.error(() -> "Invalid id in " + fieldName + ": '" + id + "'");
+                return DataResult.error("Invalid id in " + fieldName + ": '" + id + "'");
             }
             if (!seen.add(id)) {
-                return DataResult.error(() -> "Duplicate id in " + fieldName + ": '" + id + "'");
+                return DataResult.error("Duplicate id in " + fieldName + ": '" + id + "'");
             }
         }
         return DataResult.success(ids);
@@ -204,8 +201,7 @@ public class WindManager {
 
     private static DataResult<WindRuleTargets> validateTargets(WindRuleTargets targets) {
         if (targets.dimensions().isEmpty() && targets.dimensionTags().isEmpty()) {
-            return DataResult.error(() ->
-                    "At least one target is required in 'dimensions' or 'dimension_tags'");
+            return DataResult.error("At least one target is required in 'dimensions' or 'dimension_tags'");
         }
         return DataResult.success(targets);
     }
@@ -233,12 +229,6 @@ public class WindManager {
     }
 
     public static float getWindDirection(Level world, Vec3 pos) {
-        if (ValkyrienSails.projectAtmosphere && world != null) {
-            return (float) ProjectAtmosphereCompat.getWindDirection(world, pos);
-        }
-        if (ValkyrienSails.weather2 && world != null) {
-            return (float) Weather2Compat.getWindDirection(world, pos);
-        }
         if (world instanceof ServerLevel serverLevel) {
             return ServerWindManager.getWindDirectionAtPosition(serverLevel, pos);
         }
@@ -255,12 +245,6 @@ public class WindManager {
     }
 
     public static float getWindStrength(Level world, BlockPos pos) {
-        if (ValkyrienSails.projectAtmosphere && world != null) {
-            return (float) ProjectAtmosphereCompat.getWindStrength(world, pos);
-        }
-        if (ValkyrienSails.weather2 && world != null) {
-            return (float) Weather2Compat.getWindStrength(world, pos);
-        }
         if (world instanceof ServerLevel serverLevel) {
             return ServerWindManager.getCachedStrength(serverLevel);
         }

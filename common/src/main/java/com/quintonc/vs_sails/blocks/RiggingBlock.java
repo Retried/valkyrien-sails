@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.InteractionResult;
@@ -62,7 +62,7 @@ public class RiggingBlock extends CrossCollisionBlock {
     }
 
     private boolean canConnectToRigging(BlockState state) {
-        TagKey<Block> tag = TagKey.create(Registries.BLOCK, new ResourceLocation("rigging"));
+        TagKey<Block> tag = TagKey.create(Registry.BLOCK_REGISTRY, new ResourceLocation("rigging"));
         return state.is(tag)  == this.defaultBlockState().is(tag);
     }
 

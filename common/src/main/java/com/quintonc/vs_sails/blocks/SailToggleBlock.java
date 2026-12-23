@@ -3,7 +3,7 @@ package com.quintonc.vs_sails.blocks;
 import com.quintonc.vs_sails.registration.SailsBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -95,7 +95,7 @@ public abstract class SailToggleBlock extends Block {
             }
         }
 
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, new ResourceLocation("sail_togglers"));
+        TagKey<Item> tag = TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("sail_togglers"));
         if (!heldItem.is(tag)) {
             if (!world.isClientSide) {
                 //if the sail is set, stow the sail, else set it

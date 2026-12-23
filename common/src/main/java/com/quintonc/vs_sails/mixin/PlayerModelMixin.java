@@ -27,7 +27,7 @@ public abstract class PlayerModelMixin<T extends LivingEntity> extends HumanoidM
                           final CallbackInfo info) {
         final Entity vehicle = livingEntity.getVehicle();
         if (vehicle instanceof ShipMountingEntity) {
-            if (vehicle.level().getBlockState(vehicle.blockPosition()).isAir()) {
+            if (vehicle.level.getBlockState(vehicle.blockPosition()).isAir()) {
                 this.riding = false;
             }
         }

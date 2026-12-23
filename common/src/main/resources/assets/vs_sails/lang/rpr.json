@@ -60,6 +60,6 @@
   "block.vs_sails.magenta_buoy": "Пурпурный плавакъ",
   "block.vs_sails.pink_buoy": "Розовый плавакъ",
 
-  "category.sails_main": "Valkyrien Sails",
-  "category.sails_colors": "Цвѣта Sails"
+  "itemGroup.vs_sails.sails_main": "Valkyrien Sails",
+  "itemGroup.vs_sails.sails_colors": "Цвѣта Sails"
 }

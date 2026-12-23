@@ -2,7 +2,6 @@ package com.quintonc.vs_sails.networking;
 
 import com.quintonc.vs_sails.blocks.entity.BaseHelmBlockEntity;
 import com.quintonc.vs_sails.client.ClientWindManager;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import dev.architectury.networking.NetworkChannel;
@@ -37,10 +36,9 @@ public class PacketHandler {
                 if (context.getPlayer() == null) {
                     return;
                 }
-                BlockEntity be = context.getPlayer().level().getBlockEntity(pos);
+                BlockEntity be = context.getPlayer().level.getBlockEntity(pos);
                 if (be instanceof BaseHelmBlockEntity blockEntity) {
                     blockEntity.wheelAngle = wheelAngle;
-                    blockEntity.renderWheelAngleVel = (float) Minecraft.getInstance().getFps() / 20;
 //                    Entity camera = Minecraft.getInstance().cameraEntity;
 //                    if (!(camera == null || camera == Minecraft.getInstance().player)) {
 //                        Minecraft.getInstance().player.displayClientMessage(Component.literal("Angle: "+wheelAngle), true);
@@ -59,7 +57,7 @@ public class PacketHandler {
                 if (context.getPlayer() == null) {
                     return;
                 }
-                BlockEntity be = context.getPlayer().level().getBlockEntity(pos);
+                BlockEntity be = context.getPlayer().level.getBlockEntity(pos);
                 if (be instanceof BaseHelmBlockEntity blockEntity) {
                     blockEntity.setItem(0, wheel);
                 }

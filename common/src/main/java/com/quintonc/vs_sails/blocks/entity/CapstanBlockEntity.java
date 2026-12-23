@@ -8,7 +8,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Clearable;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.ticks.ContainerSingleItem;
+import com.quintonc.vs_sails.util.ContainerSingleItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
@@ -173,12 +172,12 @@ public class CapstanBlockEntity extends BlockEntity implements Clearable, Contai
 
     private void playWheelSounds(Level world, BlockPos pos) {
         if ((double)wheelAngle/ CapstanBlockEntity.maxAngle == 0.5) {
-            world.playSound(null, pos.below(), SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON,
+            world.playSound(null, pos.below(), SoundEvents.WOODEN_BUTTON_CLICK_ON,
                     SoundSource.BLOCKS, 1.5f, world.getRandom().nextFloat() * 0.1F + 0.9F);
             world.playSound(null, pos.below(), SoundEvents.ARMOR_EQUIP_CHAIN,
                     SoundSource.BLOCKS, 0.1f, world.getRandom().nextFloat() * 0.1F + 0.9F);
         } else if (wheelAngle == CapstanBlockEntity.maxAngle || wheelAngle == 0) {
-            world.playSound(null, pos.below(), SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON,
+            world.playSound(null, pos.below(), SoundEvents.WOODEN_BUTTON_CLICK_ON,
                     SoundSource.BLOCKS, 1.5f, world.getRandom().nextFloat() * 0.1F + 0.9F);
         }
     }
@@ -244,7 +243,7 @@ public class CapstanBlockEntity extends BlockEntity implements Clearable, Contai
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, new ResourceLocation("helm_wheels"));
+        TagKey<Item> tag = TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("helm_wheels"));
         if (stack.is(tag) && this.level != null) {
             this.items.set(slot, stack);
             //this.setHasRecordBlockState((Entity)null, true);
@@ -260,11 +259,11 @@ public class CapstanBlockEntity extends BlockEntity implements Clearable, Contai
 
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return ContainerSingleItem.stillValidBlockEntity(this, player);
     }
 
     public boolean canPlaceItem(int index, ItemStack stack) {
-        TagKey<Item> tag = TagKey.create(Registries.ITEM, new ResourceLocation("helm_wheels"));
+        TagKey<Item> tag = TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("helm_wheels"));
         return stack.is(tag) && this.getItem(index).isEmpty();
     }
 
@@ -274,7 +273,11 @@ public class CapstanBlockEntity extends BlockEntity implements Clearable, Contai
             ItemStack itemStack = this.getFirstItem();
             if (!itemStack.isEmpty()) {
                 this.removeFirstItem();
-                Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandom(this.level.random, 0.7F);
+                Vec3 vec3 = Vec3.atLowerCornerOf(blockPos).add(0.5, 1.01, 0.5).add(
+                        (this.level.random.nextFloat() - 0.5F) * 0.7F,
+                        (this.level.random.nextFloat() - 0.5F) * 0.7F,
+                        (this.level.random.nextFloat() - 0.5F) * 0.7F
+                );
                 ItemStack itemStack2 = itemStack.copy();
                 ItemEntity itemEntity = new ItemEntity(this.level, vec3.x(), vec3.y(), vec3.z(), itemStack2);
                 itemEntity.setDefaultPickUpDelay();

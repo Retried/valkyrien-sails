@@ -15,15 +15,12 @@ import com.quintonc.vs_sails.wind.WindManager;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
-import dev.architectury.platform.Platform;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
-import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -47,25 +44,21 @@ public class ValkyrienSails {
     private static int tickCount = 0;
     private static final int refreshRate = 4;
     private static final int PARTICLES_PER_TICK = 3;
-    public static boolean weather2 = Platform.isModLoaded("weather2");
-    public static boolean projectAtmosphere = Platform.isModLoaded("projectatmosphere");
     public static boolean sailsWind = false;
     public static final double EULERS_NUMBER = 2.71828182846;
 
     public static final ResourceLocation WIND_PARTICLE_PACKET = ResourceLocation.tryBuild(MOD_ID, "wind_particle_packet");
-    //public static DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(MOD_ID, Registries.BLOCK_ENTITY_TYPE);
+    //public static DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(MOD_ID, Registry.BLOCK_ENTITY_TYPE_REGISTRY);
 
-    private static DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
-
-    public static DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(MOD_ID, Registries.PARTICLE_TYPE);
+    public static DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(MOD_ID, Registry.PARTICLE_TYPE_REGISTRY);
 
     //Block Entities
     public static BlockEntityType<HelmBlockEntity> HELM_BLOCK_ENTITY;
     public static BlockEntityType<RedstoneHelmBlockEntity> REDSTONE_HELM_BLOCK_ENTITY;
     public static BlockEntityType<WindFlagBlockEntity> WIND_FLAG_BLOCK_ENTITY;
 
-    public static RegistrySupplier<CreativeModeTab> SAILS_MAIN;
-    public static RegistrySupplier<CreativeModeTab> SAILS_COLORS;
+    public static CreativeModeTab SAILS_MAIN;
+    public static CreativeModeTab SAILS_COLORS;
 
     //Particles
     public static SimpleParticleType WIND_PARTICLE;
@@ -84,10 +77,8 @@ public class ValkyrienSails {
             SailsShipControl.getOrCreate(ship.getShip());
         });
 
-        SAILS_MAIN = TABS.register("sails_main", () -> CreativeTabRegistry.create(Component.translatable("category.sails_main"), () -> new ItemStack(SailsBlocks.HELM_BLOCK.get().asItem())));
-        SAILS_COLORS = TABS.register("sails_colors", () -> CreativeTabRegistry.create(Component.translatable("category.sails_colors"), () -> new ItemStack(SailsBlocks.CYAN_BUOY.get().asItem())));
-
-        TABS.register();
+        SAILS_MAIN = CreativeTabRegistry.create(ResourceLocation.tryBuild(MOD_ID, "sails_main"), () -> new ItemStack(SailsBlocks.HELM_BLOCK.get().asItem()));
+        SAILS_COLORS = CreativeTabRegistry.create(ResourceLocation.tryBuild(MOD_ID, "sails_colors"), () -> new ItemStack(SailsBlocks.CYAN_BUOY.get().asItem()));
 
         SailsBlocks.register();
         SailsItems.register();

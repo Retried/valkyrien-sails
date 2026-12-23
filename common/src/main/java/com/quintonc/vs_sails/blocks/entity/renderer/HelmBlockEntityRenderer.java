@@ -9,15 +9,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
+import com.quintonc.vs_sails.client.PoseStackUtil;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -74,34 +75,34 @@ public class HelmBlockEntityRenderer implements BlockEntityRenderer<BaseHelmBloc
 
             matrices.translate(0.5f, 0.5f, 0.5f);
             //LOGGER.info("wheel angle: "+blockEntity.wheelAngle);
-            //matrices.rotateAround(Axis.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
-            matrices.rotateAround(Axis.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
+            //PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
+            PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
 
         } else if (entity.getBlockState().getValue(FACING) == Direction.SOUTH) {
-            matrices.mulPose(Axis.YP.rotationDegrees(180));
+            matrices.mulPose(Vector3f.YP.rotationDegrees(180));
             matrices.translate(-0.5f, 0.5f, -0.5f);
-            //matrices.rotateAround(Axis.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
-            matrices.rotateAround(Axis.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
+            //PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
+            PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
 
         } else if (entity.getBlockState().getValue(FACING) == Direction.EAST) {
-            matrices.mulPose(Axis.YP.rotationDegrees(270));
+            matrices.mulPose(Vector3f.YP.rotationDegrees(270));
             matrices.translate(0.5f, 0.5f, -0.5f);
-            //matrices.rotateAround(Axis.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
-            matrices.rotateAround(Axis.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
+            //PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
+            PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
 
         } else if (entity.getBlockState().getValue(FACING) == Direction.WEST) {
-            matrices.mulPose(Axis.YP.rotationDegrees(90));
+            matrices.mulPose(Vector3f.YP.rotationDegrees(90));
             matrices.translate(-0.5f, 0.5f, 0.5f);
-            //matrices.rotateAround(Axis.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
-            matrices.rotateAround(Axis.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
+            //PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(wheelRotation % 360), 0, 0.3125f, 0);
+            PoseStackUtil.rotateAround(matrices, Vector3f.ZP.rotationDegrees(entity.wheelAngle % 360), 0, 0.3125f, 0);
 
         }
         //matrices.scale(1.6f, 1.6f, 1.6f);
 
         //rotate wheel towards direction it is facing
 
-        itemRenderer.renderStatic(stack, ItemDisplayContext.NONE, getLightLevel(entity.getLevel(),
-                entity.getBlockPos()), OverlayTexture.NO_OVERLAY, matrices, vertexConsumers, entity.getLevel(), 1);
+        itemRenderer.renderStatic(stack, ItemTransforms.TransformType.NONE, getLightLevel(entity.getLevel(),
+                entity.getBlockPos()), OverlayTexture.NO_OVERLAY, matrices, vertexConsumers, 1);
         //LOGGER.info("item rendered");
 
         matrices.popPose();

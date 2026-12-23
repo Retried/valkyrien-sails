@@ -2,7 +2,7 @@ package com.quintonc.vs_sails.recipes;
 
 import com.quintonc.vs_sails.blocks.WindFlagBlock;
 import com.quintonc.vs_sails.registration.SailsBlocks;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.BlockItem;
@@ -25,7 +25,7 @@ public final class WindFlagRecipeUtil {
     }
 
     public static int getPatternFromBannerPatternItem(ItemStack itemStack) {
-        String itemPath = BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath();
+        String itemPath = Registry.ITEM.getKey(itemStack.getItem()).getPath();
         return switch (itemPath) {
             case "skull_banner_pattern" -> 1;
             case "creeper_banner_pattern" -> 2;

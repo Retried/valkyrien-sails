@@ -87,10 +87,8 @@ public class ValkyrienSailsForge {
                 SailsBlocks.DARK_OAK_HELM.get(),
                 SailsBlocks.ACACIA_HELM.get(),
                 SailsBlocks.MANGROVE_HELM.get(),
-                SailsBlocks.CHERRY_HELM.get(),
                 SailsBlocks.CRIMSON_HELM.get(),
-                SailsBlocks.WARPED_HELM.get(),
-                SailsBlocks.BAMBOO_HELM.get()).build(null));
+                SailsBlocks.WARPED_HELM.get()).build(null));
         REDSTONE_HELM_BLOCK_ENTITY = BLOCK_ENTITIES.register("redstone_helm_block_entity", () -> BlockEntityType.Builder.of(RedstoneHelmBlockEntity::new, SailsBlocks.REDSTONE_HELM_BLOCK.get()).build(null));
         WIND_FLAG_BLOCK_ENTITY = BLOCK_ENTITIES.register("wind_flag_block_entity", () -> BlockEntityType.Builder.of(
                 WindFlagBlockEntity::new,
@@ -164,7 +162,7 @@ public class ValkyrienSailsForge {
 
         @SubscribeEvent
         public static void registerParticleProvider(RegisterParticleProvidersEvent event) {
-            event.registerSpriteSet(WIND_PARTICLE.get(), WindParticle.Factory::new);
+            event.register(WIND_PARTICLE.get(), WindParticle.Factory::new);
         }
 
         @SubscribeEvent
