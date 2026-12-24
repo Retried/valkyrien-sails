@@ -8,19 +8,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.tags.TagLoader;
 
 import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class WindDataReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
     private static final String WIND_PATH = "vs_sails/wind";
-    private static final String DIMENSION_TAG_PATH = "tags/dimension";
     private static final String JSON_SUFFIX = ".json";
 
     private WindDataReloadListener() {
@@ -72,8 +69,7 @@ public final class WindDataReloadListener {
             ValkyrienSails.LOGGER.warn("No valid wind rules loaded; using default no-wind fallback");
         }
 
-        TagLoader<ResourceLocation> dimensionTagLoader = new TagLoader<>(Optional::of, DIMENSION_TAG_PATH);
-        WindRuleRegistry.replaceAll(parsedRules, dimensionTagLoader.loadAndBuild(server.getResourceManager()));
+        WindRuleRegistry.replaceAll(parsedRules, DimensionTagReader.read(server.getResourceManager()));
     }
 
     private static ResourceLocation toRuleId(ResourceLocation fileId) {
